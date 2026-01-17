@@ -31,7 +31,7 @@ export function Navigation() {
     { href: "/?category=Apps", label: "Apps" },
   ];
 
-  if (isAuthenticated) {
+  if (isAuthenticated && user?.role === 'admin') {
     navLinks.push({ href: "/admin", label: "Dashboard" });
   }
 
