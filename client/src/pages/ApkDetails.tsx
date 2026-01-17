@@ -3,23 +3,50 @@ import { useApk, useDownloadApk } from "@/hooks/use-apks";
 import { Navigation } from "@/components/Navigation";
 import { Footer } from "@/components/Footer";
 import { Button } from "@/components/ui/button";
-import { Download, Share2, Info, ShieldCheck, Check } from "lucide-react";
+import { Download, Share2, Info, ShieldCheck, Check, Copy, Twitter, Facebook } from "lucide-react";
+import { FaWhatsapp } from "react-icons/fa";
 import { motion } from "framer-motion";
+import { useToast } from "@/hooks/use-toast";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 export default function ApkDetails() {
   const { id } = useParams();
   const { data: apk, isLoading } = useApk(Number(id));
   const downloadMutation = useDownloadApk();
+  const { toast } = useToast();
 
   const handleDownload = () => {
     if (!apk) return;
-    
-    // Track download
     downloadMutation.mutate(apk.id);
-    
-    // In a real app, this would be a direct file link or trigger a download
-    // Since we used a placeholder in the admin form, we simulate it here
     window.open(apk.fileUrl, '_blank');
+  };
+
+  const shareUrl = window.location.href;
+  const shareText = apk ? `Check out ${apk.title} (v${apk.version}) on MONXTER MODS!` : "";
+
+  const copyToClipboard = () => {
+    navigator.clipboard.writeText(shareUrl);
+    toast({
+      title: "Link Copied!",
+      description: "App link has been copied to your clipboard.",
+    });
+  };
+
+  const shareOnWhatsApp = () => {
+    window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(shareText + " " + shareUrl)}`, '_blank');
+  };
+
+  const shareOnTwitter = () => {
+    window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(shareUrl)}`, '_blank');
+  };
+
+  const shareOnFacebook = () => {
+    window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`, '_blank');
   };
 
   if (isLoading) {
@@ -95,14 +122,39 @@ export default function ApkDetails() {
                     size="lg" 
                     onClick={handleDownload}
                     className="rounded-xl px-8 shadow-lg shadow-primary/25 hover:shadow-xl hover:shadow-primary/30 hover:-translate-y-0.5 transition-all text-base font-bold"
+                    data-testid="button-download"
                   >
                     <Download className="w-5 h-5 mr-2" />
                     Download APK
                   </Button>
-                  <Button variant="outline" size="lg" className="rounded-xl">
-                    <Share2 className="w-5 h-5 mr-2" />
-                    Share
-                  </Button>
+                  
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant="outline" size="lg" className="rounded-xl" data-testid="button-share">
+                        <Share2 className="w-5 h-5 mr-2" />
+                        Share
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" className="w-48 rounded-xl p-2">
+                      <DropdownMenuItem onClick={shareOnWhatsApp} className="rounded-lg gap-2 cursor-pointer">
+                        <FaWhatsapp className="w-4 h-4 text-[#25D366]" />
+                        WhatsApp
+                      </DropdownMenuItem>
+                      <DropdownMenuItem onClick={shareOnTwitter} className="rounded-lg gap-2 cursor-pointer">
+                        <Twitter className="w-4 h-4 text-[#1DA1F2]" />
+                        Twitter
+                      </DropdownMenuItem>
+                      <DropdownMenuItem onClick={shareOnFacebook} className="rounded-lg gap-2 cursor-pointer">
+                        <Facebook className="w-4 h-4 text-[#1877F2]" />
+                        Facebook
+                      </DropdownMenuItem>
+                      <div className="h-px bg-border my-1" />
+                      <DropdownMenuItem onClick={copyToClipboard} className="rounded-lg gap-2 cursor-pointer">
+                        <Copy className="w-4 h-4" />
+                        Copy Link
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
                 </div>
               </div>
             </div>
