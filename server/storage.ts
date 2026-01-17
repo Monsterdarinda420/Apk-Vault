@@ -1,38 +1,75 @@
-import { type User, type InsertUser } from "@shared/schema";
-import { randomUUID } from "crypto";
-
-// modify the interface with any CRUD methods
-// you might need
+import { 
+  apks, users,
+  type Apk, type InsertApk, type UpdateApkRequest, type ApksQueryParams 
+} from "@shared/schema";
+import { db } from "./db";
+import { eq, like, desc, sql, and } from "drizzle-orm";
 
 export interface IStorage {
-  getUser(id: string): Promise<User | undefined>;
-  getUserByUsername(username: string): Promise<User | undefined>;
-  createUser(user: InsertUser): Promise<User>;
+  // APKs
+  getApks(params?: ApksQueryParams): Promise<Apk[]>;
+  getApk(id: number): Promise<Apk | undefined>;
+  createApk(apk: InsertApk): Promise<Apk>;
+  updateApk(id: number, updates: UpdateApkRequest): Promise<Apk>;
+  deleteApk(id: number): Promise<void>;
+  incrementDownloadCount(id: number): Promise<void>;
 }
 
-export class MemStorage implements IStorage {
-  private users: Map<string, User>;
+export class DatabaseStorage implements IStorage {
+  async getApks(params?: ApksQueryParams): Promise<Apk[]> {
+    let query = db.select().from(apks);
+    const conditions = [];
 
-  constructor() {
-    this.users = new Map();
+    if (params?.search) {
+      conditions.push(like(apks.title, `%${params.search}%`));
+    }
+
+    if (params?.category) {
+      conditions.push(eq(apks.category, params.category));
+    }
+
+    if (conditions.length > 0) {
+      query = query.where(and(...conditions)) as any;
+    }
+
+    if (params?.sortBy === 'downloads') {
+      query = query.orderBy(desc(apks.downloadCount)) as any;
+    } else {
+      query = query.orderBy(desc(apks.createdAt)) as any;
+    }
+
+    return await query;
   }
 
-  async getUser(id: string): Promise<User | undefined> {
-    return this.users.get(id);
+  async getApk(id: number): Promise<Apk | undefined> {
+    const [apk] = await db.select().from(apks).where(eq(apks.id, id));
+    return apk;
   }
 
-  async getUserByUsername(username: string): Promise<User | undefined> {
-    return Array.from(this.users.values()).find(
-      (user) => user.username === username,
-    );
+  async createApk(apk: InsertApk): Promise<Apk> {
+    const [newApk] = await db.insert(apks).values(apk).returning();
+    return newApk;
   }
 
-  async createUser(insertUser: InsertUser): Promise<User> {
-    const id = randomUUID();
-    const user: User = { ...insertUser, id };
-    this.users.set(id, user);
-    return user;
+  async updateApk(id: number, updates: UpdateApkRequest): Promise<Apk> {
+    const [updatedApk] = await db
+      .update(apks)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(apks.id, id))
+      .returning();
+    return updatedApk;
+  }
+
+  async deleteApk(id: number): Promise<void> {
+    await db.delete(apks).where(eq(apks.id, id));
+  }
+
+  async incrementDownloadCount(id: number): Promise<void> {
+    await db
+      .update(apks)
+      .set({ downloadCount: sql`${apks.downloadCount} + 1` })
+      .where(eq(apks.id, id));
   }
 }
 
-export const storage = new MemStorage();
+export const storage = new DatabaseStorage();
