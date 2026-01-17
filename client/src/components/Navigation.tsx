@@ -14,7 +14,7 @@ import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 
 export function Navigation() {
-  const { user, logout, isAuthenticated } = useAuth();
+  const { user, logout, isAuthenticated, isAdmin } = useAuth();
   const [location] = useLocation();
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -31,7 +31,7 @@ export function Navigation() {
     { href: "/?category=Apps", label: "Apps" },
   ];
 
-  if (isAuthenticated && user?.role === 'admin') {
+  if (isAuthenticated && isAdmin) {
     navLinks.push({ href: "/admin", label: "Dashboard" });
   }
 
