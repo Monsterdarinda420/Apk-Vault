@@ -17,6 +17,18 @@ export async function registerRoutes(
   // Setup Object Storage
   registerObjectStorageRoutes(app);
 
+  // Admin check middleware
+  const isAdmin = async (req: any, res: any, next: any) => {
+    if (!req.isAuthenticated()) {
+      return res.status(401).json({ message: "Unauthorized" });
+    }
+    const user = await storage.getUser(req.user.claims.sub);
+    if (user?.role !== 'admin') {
+      return res.status(403).json({ message: "Forbidden: Admin access only" });
+    }
+    next();
+  };
+
   // === APK Routes ===
 
   // List APKs
@@ -39,8 +51,8 @@ export async function registerRoutes(
     res.json(apk);
   });
 
-  // Create APK (Protected)
-  app.post(api.apks.create.path, isAuthenticated, async (req, res) => {
+  // Create APK (Protected - Admin Only)
+  app.post(api.apks.create.path, isAdmin, async (req, res) => {
     try {
       const input = api.apks.create.input.parse(req.body);
       const user = req.user as any;
@@ -61,8 +73,8 @@ export async function registerRoutes(
     }
   });
 
-  // Update APK (Protected)
-  app.put(api.apks.update.path, isAuthenticated, async (req, res) => {
+  // Update APK (Protected - Admin Only)
+  app.put(api.apks.update.path, isAdmin, async (req, res) => {
     try {
       const input = api.apks.update.input.parse(req.body);
       const apk = await storage.updateApk(Number(req.params.id), input);
@@ -81,8 +93,8 @@ export async function registerRoutes(
     }
   });
 
-  // Delete APK (Protected)
-  app.delete(api.apks.delete.path, isAuthenticated, async (req, res) => {
+  // Delete APK (Protected - Admin Only)
+  app.delete(api.apks.delete.path, isAdmin, async (req, res) => {
     await storage.deleteApk(Number(req.params.id));
     res.status(204).send();
   });

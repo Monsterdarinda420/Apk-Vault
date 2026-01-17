@@ -21,6 +21,9 @@ export const apks = pgTable("apks", {
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
+// Update User type to include role
+export type User = typeof users.$inferSelect & { role: 'admin' | 'user' };
+
 export const apksRelations = relations(apks, ({ one }) => ({
   uploader: one(users, {
     fields: [apks.uploaderId],

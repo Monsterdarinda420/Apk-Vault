@@ -1,11 +1,13 @@
 import { 
-  apks, users,
+  apks, users, type User as SchemaUser,
   type Apk, type InsertApk, type UpdateApkRequest, type ApksQueryParams 
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, like, desc, sql, and } from "drizzle-orm";
 
 export interface IStorage {
+  // Users
+  getUser(id: string): Promise<SchemaUser | undefined>;
   // APKs
   getApks(params?: ApksQueryParams): Promise<Apk[]>;
   getApk(id: number): Promise<Apk | undefined>;
@@ -16,6 +18,11 @@ export interface IStorage {
 }
 
 export class DatabaseStorage implements IStorage {
+  async getUser(id: string): Promise<SchemaUser | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.id, id));
+    return user as SchemaUser | undefined;
+  }
+
   async getApks(params?: ApksQueryParams): Promise<Apk[]> {
     let query = db.select().from(apks);
     const conditions = [];
