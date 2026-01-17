@@ -12,7 +12,7 @@ export function Footer() {
                 <Gamepad2 className="w-5 h-5 text-white" />
               </div>
               <span className="font-display font-bold text-xl tracking-tight">
-                Lite<span className="text-primary">APKs</span>
+                MONXTER<span className="text-primary">MODS</span>
               </span>
             </div>
             <p className="text-sm text-muted-foreground leading-relaxed">
@@ -57,7 +57,7 @@ export function Footer() {
         </div>
         
         <div className="border-t border-border mt-12 pt-8 flex flex-col md:flex-row items-center justify-between text-sm text-muted-foreground">
-          <p>© 2024 LiteAPKs. All rights reserved.</p>
+          <p>© 2024 MONXTERMODS. All rights reserved.</p>
           <p className="flex items-center gap-1 mt-2 md:mt-0">
             Made with <Heart className="w-4 h-4 text-red-500 fill-current" /> by developers for gamers
           </p>

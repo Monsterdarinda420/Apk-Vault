@@ -49,7 +49,7 @@ export function Navigation() {
               <Gamepad2 className="w-6 h-6 text-white" />
             </div>
             <span className="font-display font-bold text-2xl tracking-tight text-foreground group-hover:text-primary transition-colors">
-              Lite<span className="text-primary">APKs</span>
+              MONXTER<span className="text-primary">MODS</span>
             </span>
           </Link>
 
